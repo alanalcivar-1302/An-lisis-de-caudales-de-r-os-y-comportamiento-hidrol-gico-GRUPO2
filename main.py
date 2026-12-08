@@ -1,6 +1,5 @@
 from datos import leer_datos
-from metodos import (lagrange, error_absoluto, error_relativo, error_porcentual, rmse, coeficiente_determinacion)
-
+from metodos import (lagrange, ajuste_polinomial, evaluar_polinomio, error_absoluto, error_relativo, error_porcentual, rmse, coeficiente_determinacion)
 
 def simular_faltantes(caudal, porcentaje=0.05):
     """
@@ -62,6 +61,40 @@ def reconstruir_lagrange(incompletos):
 
     return aproximados
 
+def reconstruir_minimos_cuadrados(incompletos, grado=2, vecinos=6):
+    """
+    Reconstruye los caudales faltantes con un ajuste polinomico local.
+
+    Args:
+        incompletos (pd.Series): Caudales con valores faltantes,
+            ordenados por dia y con los extremos disponibles.
+        grado (int): Grado del polinomio local, menor que el numero de nodos.
+        vecinos (int): Maximo de registros disponibles a cada lado del dia faltante.
+
+    Returns:
+        list: Caudales aproximados en orden cronologico.
+
+    Example:
+        >>> aproximados = reconstruir_minimos_cuadrados(incompletos)
+        >>> len(aproximados)
+        365
+    """
+    disponibles = incompletos.dropna()
+    faltantes = incompletos[incompletos.isna()].index
+    aproximados = []
+
+    for dia in faltantes:
+        izquierda = disponibles.loc[:dia].tail(vecinos).index.tolist()
+        derecha = disponibles.loc[dia:].head(vecinos).index.tolist()
+
+        nodos = izquierda + derecha
+        x = [nodo - dia for nodo in nodos]
+        y = disponibles.loc[nodos].tolist()
+
+        coeficientes = ajuste_polinomial(x, y, grado)
+        aproximados.append(evaluar_polinomio(coeficientes, 0))
+
+    return aproximados
 
 def evaluar_reconstruccion(reales, aproximados):
     """
@@ -109,3 +142,9 @@ if __name__ == '__main__':
     print('\nReconstruccion mediante Lagrange:')
     print('Registros reconstruidos:', len(aproximados))
     evaluar_reconstruccion(reales.tolist(), aproximados)
+    
+    aproximados_minimos = reconstruir_minimos_cuadrados(incompletos)
+
+    print('\nReconstruccion mediante minimos cuadrados (polinomio local de grado 2):')
+    print('Registros reconstruidos:', len(aproximados_minimos))
+    evaluar_reconstruccion(reales.tolist(), aproximados_minimos)
