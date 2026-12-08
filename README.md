@@ -14,7 +14,7 @@ Desarrollar y evaluar modelos de estimación del caudal mediante mínimos cuadra
 
 ## Dataset
 
-Utilizamos datos de [CAMELS-BR v1.2](https://doi.org/10.5281/zenodo.15025488), correspondientes a la estación 64477600. El archivo de trabajo contiene 7305 registros diarios del 1 de enero de 2004 al 31 de diciembre de 2023, sin valores nulos ni fechas duplicadas.
+Utilizamos datos de [CAMELS-BR v1.2](https://doi.org/10.5281/zenodo.15025488), correspondientes a la estación 64477600. El archivo de trabajo contiene 7305 registros diarios y 10 columnas del 1 de enero de 2004 al 31 de diciembre de 2023, sin valores nulos ni fechas duplicadas.
 
 | Conjunto | Periodo | Registros |
 | --- | --- | ---: |
@@ -32,7 +32,9 @@ Utilizamos datos de [CAMELS-BR v1.2](https://doi.org/10.5281/zenodo.15025488), c
 | `P7_mm` | Precipitación de los 7 días anteriores en mm | Modelos A y B |
 | `P30_mm` | Precipitación de los 30 días anteriores en mm | Modelos A y B |
 | `T_C` | Temperatura media diaria en °C | Modelos A y B |
-| `flag_calidad` | Indicador de calidad del caudal | Control |
+| `flag_calidad` | Indicador de calidad del caudal | Excluida del análisis y de los modelos; se conserva en el CSV |
+
+Conservamos `flag_calidad` como metadato. No la utilizamos en las estadísticas descriptivas, correlaciones ni modelos, y no eliminamos observaciones por su código de calidad.
 
 ## Metodología propuesta
 
@@ -45,12 +47,13 @@ Utilizamos datos de [CAMELS-BR v1.2](https://doi.org/10.5281/zenodo.15025488), c
 
 Disponemos del dataset procesado y del informe preliminar corregido. Comprobamos la continuidad diaria, la ausencia de valores faltantes y duplicados, la división cronológica y la construcción de las ventanas de precipitación y del caudal anterior en las fechas para las que existe historial en el CSV. Realizamos el análisis exploratorio y calculamos el percentil 95 del caudal de entrenamiento, que será el umbral estadístico de referencia.
 
-Queda pendiente recuperar las series originales de la estación, verificar las ventanas iniciales con los datos anteriores a 2004 y documentar los códigos de calidad. También falta incorporar al repositorio el código reproducible de preparación y exploración de los datos. Los métodos numéricos se desarrollarán y documentarán en los siguientes avances; este informe no incluye resultados de ajuste ni de búsqueda de raíces.
+El código `datos.py` permite leer, verificar y dividir cronológicamente el dataset. La comprobación de las ventanas iniciales requeriría los registros de diciembre de 2003. La interpretación de los códigos de calidad queda fuera del alcance del análisis. La ausencia de valores faltantes no implica que todos los registros tengan la misma calidad. Los métodos numéricos se desarrollarán y documentarán en los siguientes avances; este informe no incluye resultados de ajuste ni de búsqueda de raíces.
 
 ## Archivos
 
-- [Informe](Informe.pdf)
-- [Dataset procesado](datos_caudal_2004_2023.csv)
+- [Informe preliminar](Informe.pdf)
+- [Dataset procesado](datos/datos_caudal_2004_2023.csv)
+- [Lectura y verificación de datos](datos.py)
 
 ## Fuente de datos
 

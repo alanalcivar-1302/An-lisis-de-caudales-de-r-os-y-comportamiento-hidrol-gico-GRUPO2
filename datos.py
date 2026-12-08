@@ -4,6 +4,7 @@ import pandas as pd
 def leer_datos(ruta):
     """
     Lee el archivo CSV y ordena los registros por fecha.
+    Conserva todas las columnas, incluido el indicador flag_calidad.
 
     Args:
         ruta (str): Ruta del archivo CSV.
@@ -12,7 +13,7 @@ def leer_datos(ruta):
         pd.DataFrame: Datos ordenados cronológicamente.
 
     Example:
-        >>> datos = leer_datos('datos_caudal_2004_2023.csv')
+        >>> datos = leer_datos('datos/datos_caudal_2004_2023.csv')
         >>> datos.shape
         (7305, 10)
     """
@@ -68,6 +69,5 @@ if __name__ == '__main__':
     datos = leer_datos('datos/datos_caudal_2004_2023.csv')
     revisar_datos(datos)
     entrenamiento, prueba = dividir_datos(datos)
-
     print('Registros de entrenamiento:', len(entrenamiento))
     print('Registros de prueba:', len(prueba))
