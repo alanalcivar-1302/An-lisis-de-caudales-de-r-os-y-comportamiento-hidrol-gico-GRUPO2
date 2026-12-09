@@ -304,3 +304,203 @@ def predecir(a, coeficientes):
         estimados.append(suma)
 
     return estimados
+
+
+def gauss_jordan(matriz, vector):
+    """
+    Resuelve un sistema lineal mediante Gauss-Jordan con pivoteo parcial.
+
+    Args:
+        matriz (list): Matriz cuadrada no singular, como lista de filas.
+        vector (list): Terminos independientes de igual longitud.
+
+    Returns:
+        list: Solucion del sistema.
+
+    Example:
+        >>> [round(valor, 4) for valor in gauss_jordan([[2, 1], [1, 3]], [3, 5])]
+        [0.8, 1.4]
+    """
+    n = len(vector)
+    a = []
+
+    for i in range(n):
+        a.append(list(matriz[i]) + [vector[i]])
+
+    for k in range(n):
+        pivote = k
+        for i in range(k + 1, n):
+            if abs(a[i][k]) > abs(a[pivote][k]):
+                pivote = i
+        a[k], a[pivote] = a[pivote], a[k]
+
+        divisor = a[k][k]
+        for j in range(n + 1):
+            a[k][j] /= divisor
+
+        for i in range(n):
+            if i != k:
+                factor = a[i][k]
+                for j in range(n + 1):
+                    a[i][j] -= factor * a[k][j]
+
+    return [a[i][n] for i in range(n)]
+
+
+def gauss_seidel(matriz, vector, tolerancia=1e-6, max_iteraciones=1000):
+    """
+    Resuelve un sistema lineal mediante el metodo iterativo de Gauss-Seidel.
+    Se detiene cuando el mayor cambio entre dos iteraciones es menor
+    que la tolerancia. La aproximacion inicial es el vector cero.
+
+    Args:
+        matriz (list): Matriz cuadrada con diagonal distinta de cero.
+        vector (list): Terminos independientes de igual longitud.
+        tolerancia (float): Criterio de parada.
+        max_iteraciones (int): Limite de iteraciones.
+
+    Returns:
+        tuple: Solucion aproximada y numero de iteraciones.
+
+    Raises:
+        ValueError: Si no converge dentro del limite de iteraciones.
+
+    Example:
+        >>> x, k = gauss_seidel([[4, 1], [1, 3]], [1, 2])
+        >>> [round(valor, 4) for valor in x]
+        [0.0909, 0.6364]
+    """
+    n = len(vector)
+    x = [0.0] * n
+
+    for iteracion in range(1, max_iteraciones + 1):
+        cambio = 0
+
+        for i in range(n):
+            suma = 0
+            for j in range(n):
+                if j != i:
+                    suma += matriz[i][j] * x[j]
+
+            nuevo = (vector[i] - suma) / matriz[i][i]
+            cambio = max(cambio, abs(nuevo - x[i]))
+            x[i] = nuevo
+
+        if cambio < tolerancia:
+            return x, iteracion
+
+    raise ValueError('Gauss-Seidel no convergio')
+
+
+def biseccion(f, a, b, tolerancia=1e-6, max_iteraciones=100):
+    """
+    Busca una raiz de f en [a, b] dividiendo el intervalo a la mitad.
+
+    Args:
+        f (function): Funcion continua.
+        a (float): Extremo izquierdo.
+        b (float): Extremo derecho, con f(a) y f(b) de signo contrario.
+        tolerancia (float): Se detiene cuando la mitad del intervalo es menor.
+        max_iteraciones (int): Limite de iteraciones.
+
+    Returns:
+        tuple: Raiz aproximada y lista con la aproximacion de cada iteracion.
+
+    Raises:
+        ValueError: Si no hay cambio de signo o no converge.
+
+    Example:
+        >>> raiz, pasos = biseccion(lambda x: x ** 2 - 2, 0, 2)
+        >>> round(raiz, 4)
+        1.4142
+    """
+    if f(a) * f(b) > 0:
+        raise ValueError('No hay cambio de signo en el intervalo')
+
+    pasos = []
+
+    for _ in range(max_iteraciones):
+        medio = (a + b) / 2
+        pasos.append(medio)
+
+        if f(medio) == 0 or (b - a) / 2 < tolerancia:
+            return medio, pasos
+
+        if f(a) * f(medio) < 0:
+            b = medio
+        else:
+            a = medio
+
+    raise ValueError('Biseccion no convergio')
+
+
+def newton_raphson(f, derivada, x0, tolerancia=1e-6, max_iteraciones=100):
+    """
+    Busca una raiz de f mediante el metodo de Newton-Raphson.
+
+    Args:
+        f (function): Funcion.
+        derivada (function): Derivada de f, distinta de cero en las iteraciones.
+        x0 (float): Aproximacion inicial.
+        tolerancia (float): Se detiene cuando el cambio es menor.
+        max_iteraciones (int): Limite de iteraciones.
+
+    Returns:
+        tuple: Raiz aproximada y lista con la aproximacion de cada iteracion.
+
+    Raises:
+        ValueError: Si no converge.
+
+    Example:
+        >>> raiz, pasos = newton_raphson(lambda x: x ** 2 - 2, lambda x: 2 * x, 1)
+        >>> round(raiz, 4)
+        1.4142
+    """
+    pasos = []
+
+    for _ in range(max_iteraciones):
+        x1 = x0 - f(x0) / derivada(x0)
+        pasos.append(x1)
+
+        if abs(x1 - x0) < tolerancia:
+            return x1, pasos
+
+        x0 = x1
+
+    raise ValueError('Newton-Raphson no convergio')
+
+
+def secante(f, x0, x1, tolerancia=1e-6, max_iteraciones=100):
+    """
+    Busca una raiz de f mediante el metodo de la secante.
+
+    Args:
+        f (function): Funcion.
+        x0 (float): Primera aproximacion.
+        x1 (float): Segunda aproximacion, con f(x1) distinto de f(x0).
+        tolerancia (float): Se detiene cuando el cambio es menor.
+        max_iteraciones (int): Limite de iteraciones.
+
+    Returns:
+        tuple: Raiz aproximada y lista con la aproximacion de cada iteracion.
+
+    Raises:
+        ValueError: Si no converge.
+
+    Example:
+        >>> raiz, pasos = secante(lambda x: x ** 2 - 2, 1, 2)
+        >>> round(raiz, 4)
+        1.4142
+    """
+    pasos = []
+
+    for _ in range(max_iteraciones):
+        x2 = x1 - f(x1) * (x1 - x0) / (f(x1) - f(x0))
+        pasos.append(x2)
+
+        if abs(x2 - x1) < tolerancia:
+            return x2, pasos
+
+        x0, x1 = x1, x2
+
+    raise ValueError('Secante no convergio')
